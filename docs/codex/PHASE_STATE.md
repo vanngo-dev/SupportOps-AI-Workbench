@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 01 contract freeze is in progress.
+Phase 01.5 anchor skeleton is complete.
 
 ## Completed
 
@@ -12,15 +12,22 @@ Phase 01 contract freeze is in progress.
 - Interface contract documentation is created.
 - Error contract documentation is created.
 - Configuration contract documentation is created.
+- Backend solution skeleton is created.
+- Contract DTOs are created.
+- Application interfaces are created.
+- Health-only API skeleton is created.
+- Frontend placeholder skeleton is created.
+- Gate scripts are created.
+- Parallel agent prompt files are created.
+- Backend build passes.
+- Backend tests pass.
+- Frontend install and build pass.
 
 ## Pending
 
-- Phase 01.5 compileable backend and frontend skeleton.
-- Gate scripts.
-- Parallel agent prompt files.
-- Backend build and tests.
-- Frontend install and build.
-- `v0.1-contract-anchor` tag.
+- Create `v0.1-contract-anchor` tag from the anchor commit.
+- Run `.\scripts\setup_worktrees.ps1`.
+- Launch parallel Codex sessions from the generated prompt files.
 
 ## Stop Condition
 
