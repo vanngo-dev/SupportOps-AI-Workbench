@@ -2,17 +2,19 @@
 
 ## Current Phase
 
-Phase 00 is being initialized.
+Phase 01 contract freeze is in progress.
 
 ## Completed
 
-- Repository structure planned.
-- Foundation documentation started.
-- Sample data started.
+- Phase 00 foundation files are committed.
+- API contract documentation is created.
+- Data-model contract documentation is created.
+- Interface contract documentation is created.
+- Error contract documentation is created.
+- Configuration contract documentation is created.
 
 ## Pending
 
-- Phase 01 frozen contract documentation.
 - Phase 01.5 compileable backend and frontend skeleton.
 - Gate scripts.
 - Parallel agent prompt files.
