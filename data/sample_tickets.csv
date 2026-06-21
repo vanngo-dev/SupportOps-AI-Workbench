@@ -1,0 +1,4 @@
+external_id,customer_name,email,subject,body,created_at
+TCK-1001,Avery Stone,avery@example.com,Wrong item received,"I ordered a black backpack but received a blue lunch bag. My order number is SO-1001.",2026-06-01T09:15:00Z
+TCK-1002,Jordan Lee,jordan@example.com,Refund request,"The headphones stopped working after two days. Can I get a refund?",2026-06-02T14:30:00Z
+TCK-1003,Morgan Patel,morgan@example.com,Shipping delay,"My order SO-1003 has not shipped yet and the delivery date passed yesterday.",2026-06-03T18:05:00Z

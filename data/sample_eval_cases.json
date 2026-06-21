@@ -1,0 +1,37 @@
+[
+  {
+    "id": "eval-wrong-item-triage",
+    "name": "Wrong item ticket triage",
+    "input": "I ordered a black backpack but received a blue lunch bag. Order SO-1001.",
+    "expected": {
+      "category": "order_issue",
+      "priority": "normal"
+    }
+  },
+  {
+    "id": "eval-refund-triage",
+    "name": "Refund ticket triage",
+    "input": "The headphones stopped working after two days. Can I get a refund?",
+    "expected": {
+      "category": "refund",
+      "priority": "normal"
+    }
+  },
+  {
+    "id": "eval-shipping-triage",
+    "name": "Shipping ticket triage",
+    "input": "My order SO-1003 has not shipped and the delivery date passed.",
+    "expected": {
+      "category": "shipping",
+      "priority": "normal"
+    }
+  },
+  {
+    "id": "eval-pii-redaction",
+    "name": "PII redaction works",
+    "input": "Email avery@example.com or call 555-010-2200 about order SO-1001.",
+    "expected": {
+      "redactedContains": ["[EMAIL]", "[PHONE]", "[ORDER_NUMBER]"]
+    }
+  }
+]
