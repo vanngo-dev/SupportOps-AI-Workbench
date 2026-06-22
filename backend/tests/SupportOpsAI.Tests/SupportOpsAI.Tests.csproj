@@ -15,4 +15,9 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SupportOpsAI.Application\SupportOpsAI.Application.csproj" />
+    <ProjectReference Include="..\..\src\SupportOpsAI.Infrastructure\SupportOpsAI.Infrastructure.csproj" />
+  </ItemGroup>
 </Project>
