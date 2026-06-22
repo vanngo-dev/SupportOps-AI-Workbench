@@ -1,5 +1,5 @@
+using SupportOpsAI.Api;
 using SupportOpsAI.Application;
-using SupportOpsAI.Contracts;
 using SupportOpsAI.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,10 +9,8 @@ builder.Services.AddSupportOpsInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-app.MapGet("/health", () => Results.Ok(new HealthResponseDto(
-    Status: "ok",
-    Service: "SupportOps AI Workbench",
-    Version: "0.1.0")));
+app.UseSupportOpsApiErrors();
+app.MapSupportOpsApiEndpoints();
 
 app.Run();
 
