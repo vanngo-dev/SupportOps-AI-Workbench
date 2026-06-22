@@ -1,65 +1,140 @@
 # SupportOps AI Workbench
 
-SupportOps AI Workbench is a local-first AI workbench for customer support and operations teams. It imports support tickets, searches a knowledge base, triages issues, drafts customer replies with citations, redacts sensitive data, and evaluates answer quality.
+SupportOps AI Workbench is a local-first AI workbench for customer support and operations teams. It imports tickets, searches a knowledge base, triages issues, drafts customer replies with citations, redacts sensitive data, and evaluates answer quality.
 
-This repository is prepared for contract-first, true parallel implementation. The first milestone freezes API, data, interface, error, and configuration contracts, then creates a compileable anchor for parallel Codex agents.
+The project is intentionally built contract-first. API, DTO, error, interface, and configuration contracts are frozen before feature work starts, and each implementation stream works from the same anchor tag in a separate Git worktree.
 
-## MVP Scope
+## Overview
 
-- Import tickets from local CSV files.
-- Store tickets, knowledge documents, draft replies, triage results, redaction results, and evaluation output locally.
-- Search local knowledge documents through a provider abstraction.
-- Draft customer replies with citations using an AI provider abstraction.
-- Redact email addresses, phone numbers, and order numbers.
-- Run evaluation cases against triage, drafting, citation, and redaction behavior.
-- Keep the first implementation mock-provider first so the project works without cloud credentials.
+Support teams often need a safe way to test AI-assisted workflows before connecting production ticket systems or model providers. This workbench keeps the first version local and deterministic so teams can inspect the whole path from ticket import to reply quality evaluation.
+
+The MVP demonstrates:
+
+- Ticket import from CSV.
+- Local SQLite persistence.
+- Knowledge document creation and listing.
+- Mock AI and RAG providers.
+- Ticket triage.
+- Draft replies with citations.
+- PII redaction for email, phone, and order numbers.
+- Evaluation cases and release gates.
 
 ## Target User
 
-The target user is a support operations lead, support engineer, or tooling-minded customer support team that wants to test AI-assisted workflows locally before connecting production systems or external providers.
+The target user is a support operations lead, support engineer, or internal tooling team that wants to prototype support AI workflows with local data and deterministic behavior before adding production integrations.
 
-## Tech Stack
+## Architecture
 
-- Backend: .NET 8, ASP.NET Core Minimal APIs, C#
-- Contracts: shared DTO project with frozen request and response shapes
-- Persistence: SQLite local database, implemented behind repository abstractions
-- Frontend: React, TypeScript, Vite
-- AI and RAG: provider interfaces with mock implementations first
-- Tests: .NET test projects for contracts, integration, security, and application behavior
-- Data: local sample CSV, Markdown knowledge base, and JSON evaluation cases
+The backend is split into clear layers:
 
-## Architecture Overview
+- `SupportOpsAI.Api`: ASP.NET Core Minimal API endpoints and HTTP error handling.
+- `SupportOpsAI.Contracts`: frozen DTOs shared by backend tests and frontend types.
+- `SupportOpsAI.Domain`: domain entities and repository contracts.
+- `SupportOpsAI.Application`: use-case services and provider interfaces.
+- `SupportOpsAI.Infrastructure`: SQLite, mock AI/RAG, redaction, and adapters.
 
-The backend is split into API, Contracts, Domain, Application, and Infrastructure projects. The API layer exposes frozen HTTP endpoints and delegates to application interfaces. The Application layer owns service contracts and use-case orchestration. The Infrastructure layer owns SQLite, mock providers, search, and redaction implementations. The frontend consumes the API through typed client functions.
+The frontend is a React + TypeScript + Vite workbench that talks to the backend through `frontend/src/api/supportOpsClient.ts`.
 
-The system is intentionally local-first for the MVP. All persistence is file-based SQLite, and AI/RAG behavior starts with deterministic mock providers. External AI, hosted vector databases, authentication, multi-user collaboration, and production deployment are out of scope for the anchor.
+## Setup
 
-## True Parallel Contract-First Workflow
+Prerequisites:
+
+- .NET SDK capable of building `net8.0`.
+- Node.js and npm.
+- Git with worktree support.
+
+Install frontend dependencies:
+
+```powershell
+cd frontend
+npm install
+cd ..
+```
+
+Environment configuration starts from `.env.example`:
+
+```text
+SUPPORTOPS_DB_PATH=./data/supportops.db
+SUPPORTOPS_AI_PROVIDER=mock
+SUPPORTOPS_RAG_PROVIDER=mock
+VITE_SUPPORTOPS_API_BASE_URL=http://127.0.0.1:5000
+```
+
+## Run Backend
+
+```powershell
+.\scripts\start_backend.ps1
+```
+
+The backend listens on `http://127.0.0.1:5000` by default. Health check:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:5000/health
+```
+
+## Run Frontend
+
+```powershell
+.\scripts\start_frontend.ps1
+```
+
+The frontend dev server uses Vite on `http://127.0.0.1:5173`.
+
+## Test Commands
+
+Backend build and tests:
+
+```powershell
+.\scripts\run_backend_tests.ps1
+```
+
+Frontend install and build:
+
+```powershell
+.\scripts\run_frontend_build.ps1
+```
+
+Full release verification:
+
+```powershell
+.\scripts\verify_release.ps1
+```
+
+## Sample Workflow
+
+1. Start the backend.
+2. Start the frontend.
+3. Import `data/sample_tickets.csv`.
+4. Add knowledge from `data/sample_knowledge_base.md`.
+5. Select a ticket and run triage.
+6. Draft a customer reply.
+7. Review citations.
+8. Redact customer text that contains PII.
+9. Run evaluations from `data/sample_eval_cases.json`.
+
+## Contract-First Parallel Workflow
+
+The implementation uses this sequence:
 
 1. Freeze contracts in `docs/contracts/` and `backend/src/SupportOpsAI.Contracts/`.
-2. Create a compileable anchor skeleton with stable project and file boundaries.
+2. Create the compileable anchor skeleton.
 3. Tag the anchor as `v0.1-contract-anchor`.
-4. Create independent worktrees from the same tag.
-5. Assign each Codex agent a strict ownership boundary.
-6. Implement feature branches in parallel without changing frozen contracts.
-7. Merge through `integration/v0.1` with gates after every merge.
+4. Create worktrees with `.\scripts\setup_worktrees.ps1`.
+5. Run feature agents on isolated branches.
+6. Commit each feature branch and stop.
+7. Merge through `integration/v0.1` in the documented order.
+8. Run gates after each merge.
 
-## Local-First Limitation
+Feature agents must not change frozen contracts without explicit approval.
 
-The MVP is designed for local evaluation only. It does not include authentication, cloud deployment, shared multi-user storage, hosted observability, or production provider credentials. Sensitive data should be tested with synthetic examples only.
+## Tutorial Notes
 
-## Mock AI First
+The `docs/youtube/` folder contains a step-by-step tutorial outline for explaining the project from contract freeze through integration and release.
 
-The first provider implementation is mock-based by design. This keeps the project reproducible, testable, and suitable for contract-first development before any external model or retrieval provider is introduced.
+## Known Limitations
 
-## Testing Strategy
-
-- Contract tests verify stable response shapes and endpoint behavior.
-- Application tests verify provider and service behavior.
-- Security tests verify redaction behavior and prompt-injection-looking input handling.
-- Integration gates verify the backend test suite and frontend build.
-- Release verification runs all available gates before a tag or release.
-
-## Current Milestone
-
-The repository is being prepared for the `v0.1-contract-anchor`. Feature implementation starts only after the anchor tag exists and parallel worktrees are created from that tag.
+- Local-first only; no authentication or multi-user access.
+- Mock AI/RAG provider first; no production model provider is required.
+- SQLite is the local persistence target.
+- Sample data is synthetic and intentionally small.
+- The frontend build includes a sandbox-compatible Vite helper script used by this repo's local gates.
