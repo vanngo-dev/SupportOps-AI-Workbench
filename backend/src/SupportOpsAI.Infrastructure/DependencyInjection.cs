@@ -7,6 +7,7 @@ using SupportOpsAI.Infrastructure.Ai;
 using SupportOpsAI.Infrastructure.Persistence;
 using SupportOpsAI.Infrastructure.Rag;
 using SupportOpsAI.Infrastructure.Repositories;
+using SupportOpsAI.Infrastructure.Security;
 
 namespace SupportOpsAI.Infrastructure;
 
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IEvaluationRepository, EvaluationRepository>();
         services.AddSingleton<IAiProvider, MockAiProvider>();
         services.AddSingleton<IRagProvider, MockRagProvider>();
+        services.AddSingleton<IPiiRedactor, RegexPiiRedactor>();
 
         return services;
     }
