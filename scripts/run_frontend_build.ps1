@@ -12,14 +12,24 @@ function Assert-CommandAvailable {
 function Invoke-GateCommand {
     param(
         [string] $FilePath,
-        [string[]] $Arguments
+        [string[]] $Arguments,
+        [int] $MaxAttempts = 1
     )
 
-    Write-Host "Running: $FilePath $($Arguments -join ' ')"
-    & $FilePath @Arguments
-    if ($LASTEXITCODE -ne 0) {
-        exit $LASTEXITCODE
+    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+        Write-Host "Running: $FilePath $($Arguments -join ' ')"
+        & $FilePath @Arguments
+        if ($LASTEXITCODE -eq 0) {
+            return
+        }
+
+        if ($attempt -lt $MaxAttempts) {
+            Write-Host "Command failed with exit code $LASTEXITCODE. Retrying..."
+            Start-Sleep -Seconds 2
+        }
     }
+
+    exit $LASTEXITCODE
 }
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -39,10 +49,10 @@ New-Item -ItemType Directory -Force -Path $env:npm_config_cache | Out-Null
 Push-Location $frontendRoot
 try {
     if (Test-Path $packageLockPath) {
-        Invoke-GateCommand -FilePath "npm" -Arguments @("ci", "--no-audit", "--no-fund")
+        Invoke-GateCommand -FilePath "npm" -Arguments @("ci", "--ignore-scripts", "--no-audit", "--no-fund") -MaxAttempts 2
     }
     else {
-        Invoke-GateCommand -FilePath "npm" -Arguments @("install", "--no-audit", "--no-fund")
+        Invoke-GateCommand -FilePath "npm" -Arguments @("install", "--ignore-scripts", "--no-audit", "--no-fund") -MaxAttempts 2
     }
 
     Invoke-GateCommand -FilePath "npm" -Arguments @("run", "build")
