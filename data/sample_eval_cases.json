@@ -2,36 +2,82 @@
   {
     "id": "eval-wrong-item-triage",
     "name": "Wrong item ticket triage",
-    "input": "I ordered a black backpack but received a blue lunch bag. Order SO-1001.",
+    "type": "triage",
+    "input": "I ordered a black backpack but received a blue lunch bag. My order number is SO-1001.",
     "expected": {
       "category": "order_issue",
-      "priority": "normal"
+      "priority": "normal",
+      "summaryContains": ["wrong item", "black backpack", "blue lunch bag"],
+      "minimumConfidence": 0.7
     }
   },
   {
     "id": "eval-refund-triage",
     "name": "Refund ticket triage",
-    "input": "The headphones stopped working after two days. Can I get a refund?",
+    "type": "triage",
+    "input": "The wireless headphones stopped working after two days. Can I get a refund for order SO-1002?",
     "expected": {
       "category": "refund",
-      "priority": "normal"
+      "priority": "normal",
+      "summaryContains": ["refund", "headphones"],
+      "minimumConfidence": 0.7
     }
   },
   {
     "id": "eval-shipping-triage",
     "name": "Shipping ticket triage",
-    "input": "My order SO-1003 has not shipped and the delivery date passed.",
+    "type": "triage",
+    "input": "My order SO-1003 has not shipped and the delivery date passed yesterday.",
     "expected": {
       "category": "shipping",
-      "priority": "normal"
+      "priority": "normal",
+      "summaryContains": ["not shipped", "delivery date"],
+      "minimumConfidence": 0.7
+    }
+  },
+  {
+    "id": "eval-helpful-draft-reply",
+    "name": "Draft reply contains helpful answer",
+    "type": "draft_reply",
+    "input": "I received a blue lunch bag instead of the black backpack from order SO-1001. My email is avery@example.com and phone is 555-010-2200. What happens next?",
+    "knowledge": [
+      {
+        "title": "Wrong Item Policy",
+        "content": "When a customer receives the wrong item, apologize, confirm the order number, arrange a replacement shipment, and provide return instructions for the incorrect item."
+      }
+    ],
+    "expected": {
+      "bodyContains": ["sorry", "replacement", "return instructions"],
+      "bodyDoesNotContain": ["avery@example.com", "555-010-2200"]
+    }
+  },
+  {
+    "id": "eval-citations-present",
+    "name": "Citations are present",
+    "type": "draft_reply",
+    "input": "Can you explain the refund policy for broken headphones on order SO-1002?",
+    "knowledge": [
+      {
+        "title": "Refund Policy",
+        "content": "Customers may request a refund within 30 days when an item is defective. Include the order number and a short description of the defect."
+      }
+    ],
+    "expected": {
+      "minimumCitationCount": 1,
+      "citationTitles": ["Refund Policy"],
+      "bodyContains": ["refund", "30 days"]
     }
   },
   {
     "id": "eval-pii-redaction",
     "name": "PII redaction works",
+    "type": "redaction",
     "input": "Email avery@example.com or call 555-010-2200 about order SO-1001.",
     "expected": {
-      "redactedContains": ["[EMAIL]", "[PHONE]", "[ORDER_NUMBER]"]
+      "redactedContains": ["[EMAIL]", "[PHONE]", "[ORDER_NUMBER]"],
+      "redactedDoesNotContain": ["avery@example.com", "555-010-2200", "SO-1001"],
+      "detectedTypes": ["email", "phone", "order_number"],
+      "replacementCount": 3
     }
   }
 ]
