@@ -1,4 +1,5 @@
 import type {
+  ApiErrorEnvelope,
   CreateKnowledgeDocumentRequest,
   CreateKnowledgeDocumentResponse,
   DraftReplyDto,
@@ -14,10 +15,25 @@ import type {
   TriageResultDto
 } from "./types";
 
-const apiBaseUrl = import.meta.env.VITE_SUPPORTOPS_API_BASE_URL ?? "http://127.0.0.1:5000";
+export const supportOpsApiBaseUrl = import.meta.env.VITE_SUPPORTOPS_API_BASE_URL ?? "http://127.0.0.1:5000";
+
+async function readErrorMessage(response: Response): Promise<string> {
+  const fallback = `SupportOps API request failed: ${response.status}`;
+
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    return fallback;
+  }
+
+  try {
+    const payload = (await response.json()) as Partial<ApiErrorEnvelope>;
+    return payload.error?.message ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const response = await fetch(`${supportOpsApiBaseUrl}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -26,7 +42,7 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    throw new Error(`SupportOps API request failed: ${response.status}`);
+    throw new Error(await readErrorMessage(response));
   }
 
   return response.json() as Promise<T>;
